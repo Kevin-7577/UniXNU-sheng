@@ -269,7 +269,7 @@ jobs:
         env:
           DEFCONFIG: ${{ steps.refs.outputs.defconfig }}
           UNIXNU_ROOT: ${{ github.workspace }}/UniXNU
-          BUILD_ROOT_STORAGE: ${{ inputs.root_storage != false }}
+          BUILD_ROOT_STORAGE: ${{ github.event_name == 'push' || inputs.root_storage == true }}
         run: |
           ./unixnu defconfig "$DEFCONFIG" -D ../device --os macos-27
           ./unixnu fetch --os macos-27
@@ -292,7 +292,7 @@ jobs:
             --uefi ../uefi-sheng
 
       - name: Build root storage
-        if: ${{ inputs.root_storage != false }}
+        if: ${{ github.event_name == 'push' || inputs.root_storage == true }}
         working-directory: UniXNU
         run: |
           python3 - <<'PY'
@@ -310,7 +310,7 @@ jobs:
 
       - name: Stage device artifacts
         env:
-          BUILD_ROOT_STORAGE: ${{ inputs.root_storage != false }}
+          BUILD_ROOT_STORAGE: ${{ github.event_name == 'push' || inputs.root_storage == true }}
           WORK_DIR: ${{ steps.refs.outputs.work_dir }}
         run: |
           mkdir -p artifacts
