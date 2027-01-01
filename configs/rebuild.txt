@@ -7,3 +7,9 @@ run 1 (53090141641) failed at "Prepare installation" because UNIXNU_LAB_PASSWORD
 The workflow now falls back to the default lab password when the secret is absent.
 
 2027-01-01 13:14 CST - rebuild after password fallback fix
+
+2027-01-01 14:30 CST - rebuild because run 53093082522 skipped "Build root storage".
+Push events leave inputs.root_storage null, and null != false evaluates to false in
+GitHub expressions, so the step was skipped and userdata-root.img was never built.
+The condition is now github.event_name == 'push' || inputs.root_storage == true,
+so push-triggered runs build the userdata root image as well.
