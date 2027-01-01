@@ -1,0 +1,9 @@
+sheng macOS 27.3 rebuild trigger.
+
+Touching this file (any content change) starts the `sheng macOS lab` workflow on main.
+The workflow builds with the standard parameters: page_size=16k, ram=all, root_storage=true.
+
+run 1 (53090141641) failed at "Prepare installation" because UNIXNU_LAB_PASSWORD was unset.
+The workflow now falls back to the default lab password when the secret is absent.
+
+2027-01-01 13:14 CST - rebuild after password fallback fix
