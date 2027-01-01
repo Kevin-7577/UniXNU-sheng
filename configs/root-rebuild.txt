@@ -2,10 +2,14 @@ sheng macOS 27.3 root storage rebuild trigger.
 
 Touching this file starts the `sheng macOS root build` workflow on main.
 
-Why this exists: the previous run 53093082522 finished with success but skipped
-"Build root storage", so the produced artifact (sheng-macos-27-16k, 691 MB) has no
-userdata-root.img.zst. Push events leave inputs.root_storage null, and in GitHub
-expressions null != false evaluates to false, so the step was skipped.
+Why this exists: run 53093082522 finished with success but skipped "Build root
+storage", so its artifact (sheng-macos-27-16k, 691 MB) has no userdata-root.img.zst.
+Push events leave inputs.root_storage null, and in GitHub expressions
+null != false evaluates to false, so the step was skipped.
 The condition is now github.event_name == 'push' || inputs.root_storage == true.
 
-2027-01-01 14:32 CST - first run of sheng macOS root build
+2027-01-01 14:32 CST - first run of sheng macOS root build (run 53101154656)
+  cancelled after 15 min: "The job was not acquired by Runner of type hosted even
+after multiple attempts" - GitHub macOS runner capacity, no steps executed.
+
+2027-01-01 14:50 CST - retry #2 after runner capacity failure
