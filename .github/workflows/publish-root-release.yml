@@ -1,0 +1,74 @@
+name: sheng macOS publish release
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - configs/publish-rebuild.txt
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SRC_RUN_ID: '53102814897'
+      SRC_ARTIFACT: sheng-macos-27-16k
+      TAG: macos-27.3-16k-run53102814897
+    steps:
+      - name: Disk before cleanup
+        run: df -h /
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup /usr/lib/google-cloud-sdk || true
+          sudo docker image prune -af || true
+          df -h /
+
+      - name: Download build artifact
+        run: |
+          set -euo pipefail
+          gh run download "$SRC_RUN_ID" --name "$SRC_ARTIFACT" --dir out -R "$GITHUB_REPOSITORY"
+          ls -l out
+          du -sh out
+          df -h /
+
+      - name: Split oversized files and checksum
+        run: |
+          set -euo pipefail
+          cd out
+          sha256sum * > SHA256SUMS.txt
+          LIMIT=1900000000
+          for f in *; do
+            [ -f "$f" ] || continue
+            [ "$f" = "SHA256SUMS.txt" ] && continue
+            sz=$(stat -c%s "$f")
+            if [ "$sz" -gt "$LIMIT" ]; then
+              split -b "$LIMIT" -d -a 2 "$f" "$f.part"
+              rm -f "$f"
+              echo "split $f ($sz bytes)"
+            fi
+          done
+          ls -l
+          du -sh .
+
+      - name: Create release
+        run: |
+          set -euo pipefail
+          gh release delete "$TAG" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+            --title "sheng macOS 27.3 16k (run $SRC_RUN_ID)" \
+            --notes "UniXNU macOS 27.3 (26C5035r) for Xiaomi Pad 6S Pro / sheng; page_size=16k, ram=all, root_storage=true; built by run $SRC_RUN_ID. Files over 1.9 GB are split into .partNN chunks: reassemble with cat FILE.part* > FILE and verify against SHA256SUMS.txt."
+
+      - name: Upload assets
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
+
+      - name: List release assets
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"'
