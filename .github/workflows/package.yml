@@ -6,7 +6,6 @@ name: package
 # exact source revisions zero-config on forks: uses public default platform seed
 # 00000001 (fresh Data init uses aks-data-identity=2; normal boots default to
 # aks-data-identity=1) and default account unixnu/password when secrets are unset.
-
 on:
   workflow_dispatch:
     inputs:
@@ -63,7 +62,7 @@ concurrency:
 
 jobs:
   package:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 360
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
